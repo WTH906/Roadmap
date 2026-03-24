@@ -8,8 +8,6 @@
 
 ### 1. Push to GitHub
 
-Create a new repo on GitHub, then:
-
 ```bash
 cd roadmap-vercel
 git init
@@ -24,53 +22,51 @@ git push -u origin main
 1. Go to **vercel.com/new**
 2. Click **Import** next to your `roadmap` repo
 3. Leave all settings as default
-4. Click **Deploy** — wait ~30 seconds
+4. Click **Deploy**
 
-Your app is now live at `roadmap-your-username.vercel.app` but it needs storage.
+### 3. Create a Blob store
 
-### 3. Add Vercel KV (free Redis store)
-
-1. In your Vercel dashboard, click on your project
+1. In your Vercel dashboard, go to your project
 2. Go to **Storage** tab
-3. Click **Create** → **KV (Durable Redis)**
-4. Pick the free tier, name it anything (e.g. `roadmap-store`)
+3. Click **Create** → **Blob**
+4. Name it anything (e.g. `roadmap-store`)
 5. Click **Create**
-6. Vercel auto-adds the env vars (`KV_REST_API_URL`, `KV_REST_API_TOKEN`)
+
+Vercel auto-adds the `BLOB_READ_WRITE_TOKEN` env var to your project.
 
 ### 4. Set your access token
 
-1. In your Vercel project, go to **Settings → Environment Variables**
-2. Add a new variable:
+1. Go to **Settings → Environment Variables**
+2. Add:
    - Name: `ROADMAP_TOKEN`
-   - Value: any secret string you want (e.g. `my-secret-2024`)
-   - Environments: check all (Production, Preview, Development)
+   - Value: any secret string you choose
+   - Environments: check all
 3. Click **Save**
 
 ### 5. Redeploy
 
-Go to **Deployments** tab → click the three dots on the latest → **Redeploy**
-
-This picks up the new env vars. Done.
+Go to **Deployments** tab → three dots on latest → **Redeploy**
 
 ### 6. Use it
 
-1. Open your Vercel URL in any browser
+1. Open your Vercel URL
 2. Enter your token on the auth screen
-3. The token is remembered per device (stored in localStorage)
-4. All data syncs to Vercel KV — any device, same data
+3. Token is remembered per device
+4. All data syncs via Vercel Blob — any device, same data
 
 ## How it works
 
-- **Frontend**: single HTML file, no build step
-- **Backend**: one serverless function (`/api/data`) that reads/writes JSON to Vercel KV
-- **Auth**: your `ROADMAP_TOKEN` env var is checked on every API call
-- **Sync**: saves are debounced (800ms after last edit), local cache as fallback
-- **Sync dot** in top-right: green = saved, yellow = saving, red = error, gray = offline
+- `public/index.html` — the full app (no build step)
+- `api/data.js` — one serverless function, reads/writes JSON to Vercel Blob
+- Auth via `ROADMAP_TOKEN` env var checked on every API call
+- Saves debounced at 800ms, local cache as offline fallback
+- Sync dot: green = saved, yellow = saving, red = error
 
 ## Free tier limits
 
-Vercel KV free tier: 30,000 requests/day, 256MB storage. Your roadmap JSON is tiny and saves are debounced — you'd have to edit constantly all day to hit the limit.
+Vercel Blob Hobby: 1GB storage, 10GB transfer/month.
+Your roadmap JSON is a few KB — you'll never hit the limit.
 
 ## Custom domain (optional)
 
-In Vercel project → Settings → Domains → add your domain and follow DNS instructions.
+Settings → Domains → add your domain.
