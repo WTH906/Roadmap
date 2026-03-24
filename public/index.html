@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--surface3:#22223a;
+  --border:#2a2a40;--border2:#3a3a55;
+  --accent:#7c6fff;--accent2:#a594ff;--accent-bg:rgba(124,111,255,.08);
+  --text:#e8e6ff;--text2:#9896b8;--text3:#5c5a7a;
+  --done:#4ade80;--done-border:#22c55e;--done-bg:rgba(74,222,128,.08);
+  --active:#7c6fff;--active-border:#534ab7;--active-bg:rgba(124,111,255,.12);
+  --future-border:#3a3a55;
+  --failed:#f43f5e;--warn:#f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+.topbar{display:flex;align-items:center;padding:0 20px;height:56px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:10px}
+.topbar-logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;color:var(--accent2);white-space:nowrap;flex-shrink:0;margin-right:16px}
+.topbar-logo svg{width:20px;height:20px;flex-shrink:0}
+.tabs-wrap{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-radius:10px;padding:3px}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:5px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;border:none;cursor:pointer;background:transparent;color:var(--text3);transition:all .15s;white-space:nowrap}
+.tab.active{background:var(--surface2);color:var(--text)}
+.tab:hover:not(.active){color:var(--text2)}
+.tab-close{display:none;font-size:10px;width:16px;height:16px;border-radius:50%;border:none;background:transparent;color:var(--text3);cursor:pointer;align-items:center;justify-content:center;margin-left:2px}
+.tab:hover .tab-close{display:flex}
+.tab-close:hover{background:var(--failed);color:#fff}
+.add-tab{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;padding:4px 10px;border-radius:7px;border:1px dashed var(--border);cursor:pointer;background:transparent;color:var(--text3);transition:all .15s;flex-shrink:0}
+.add-tab:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SYNC INDICATOR */
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:background .3s}
+.sync-dot.saved{background:var(--done)}
+.sync-dot.saving{background:var(--warn)}
+.sync-dot.error{background:var(--failed)}
+.sync-dot.offline{background:var(--text3)}
+
+.main{max-width:700px;margin:0 auto;padding:24px 20px 60px}
+
+.proj-title{font-size:22px;font-weight:800;color:var(--text);background:transparent;border:none;border-bottom:2px solid transparent;outline:none;width:100%;padding:4px 0;margin-bottom:4px;font-family:'Syne',sans-serif;transition:border-color .2s}
+.proj-title:focus{border-bottom-color:var(--accent)}
+.proj-desc{font-size:13px;color:var(--text3);background:transparent;border:none;outline:none;width:100%;padding:2px 0;margin-bottom:24px;font-family:'Syne',sans-serif;border-bottom:1px solid transparent}
+.proj-desc:focus{border-bottom-color:var(--border2)}
+
+.phase-header{display:flex;align-items:center;gap:8px;margin:28px 0 14px}
+.phase-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;background:transparent;border:none;outline:none;font-family:'Syne',sans-serif;flex:1;padding:2px 0;border-bottom:1px solid transparent}
+.phase-label:focus{border-bottom-color:var(--border2);color:var(--text2)}
+.phase-del{font-size:10px;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;opacity:0;transition:all .15s}
+.phase-header:hover .phase-del{opacity:1}
+.phase-del:hover{border-color:var(--failed);color:var(--failed)}
+
+.road{position:relative;padding-left:38px;margin-bottom:8px}
+.road-line{position:absolute;left:17px;top:0;bottom:0;width:3px;border-radius:2px;background:var(--border)}
+
+.ms{position:relative;padding-bottom:20px}
+.ms:last-child{padding-bottom:0}
+.ms-dot{position:absolute;left:-28px;top:6px;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--future-border);background:var(--surface);z-index:2;cursor:pointer;transition:all .2s}
+.ms.done .ms-dot{background:var(--done);border-color:var(--done-border)}
+.ms.active .ms-dot{background:var(--active);border-color:var(--active-border);box-shadow:0 0 0 4px var(--active-bg)}
+.ms-dot:hover{transform:scale(1.3)}
+
+.ms-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;transition:all .15s}
+.ms.done .ms-card{border-left:3px solid var(--done)}
+.ms.active .ms-card{border-left:3px solid var(--active)}
+.ms-card:hover{border-color:var(--border2)}
+
+.ms-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ms-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:transparent;border:none;outline:none;width:100px;padding:1px 0;border-bottom:1px solid transparent}
+.ms-date:focus{border-bottom-color:var(--accent)}
+.ms-status{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;cursor:pointer;border:none;font-family:'Syne',sans-serif;transition:all .15s}
+.ms-status.done{background:var(--done-bg);color:var(--done)}
+.ms-status.active{background:var(--active-bg);color:var(--active)}
+.ms-status.future{background:var(--surface3);color:var(--text3)}
+.ms-status:hover{opacity:.8}
+.ms-actions{margin-left:auto;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.ms-card:hover .ms-actions{opacity:1}
+.ms-act{font-size:11px;width:22px;height:22px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ms-act:hover{border-color:var(--accent);color:var(--accent)}
+.ms-act.del:hover{border-color:var(--failed);color:var(--failed)}
+
+.ms-title{font-size:14px;font-weight:700;color:var(--text);background:transparent;border:none;outline:none;width:100%;padding:2px 0;font-family:'Syne',sans-serif;border-bottom:1px solid transparent}
+.ms-title:focus{border-bottom-color:var(--accent)}
+.ms-desc{font-size:12px;color:var(--text3);background:transparent;border:none;outline:none;width:100%;padding:1px 0;margin-top:2px;font-family:'Syne',sans-serif;border-bottom:1px solid transparent}
+.ms-desc:focus{border-bottom-color:var(--border2)}
+
+.cl{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.cl-item{display:flex;align-items:center;gap:8px;padding:3px 0}
+.cl-check{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;color:transparent;font-size:10px}
+.cl-check.checked{background:var(--done);border-color:var(--done-border);color:#fff}
+.cl-check.checked+.cl-text{text-decoration:line-through;color:var(--text3)}
+.cl-text{flex:1;font-size:12px;color:var(--text2);background:transparent;border:none;outline:none;font-family:'Syne',sans-serif;padding:2px 0;border-bottom:1px solid transparent}
+.cl-text:focus{border-bottom-color:var(--border2)}
+.cl-del{font-size:10px;width:16px;height:16px;border-radius:4px;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.cl-item:hover .cl-del{opacity:1}
+.cl-del:hover{color:var(--failed)}
+.cl-add{display:flex;align-items:center;gap:6px;padding:4px 0;margin-top:2px;cursor:pointer;font-size:11px;color:var(--text3);border:none;background:transparent;font-family:'Syne',sans-serif;font-weight:600;transition:color .15s}
+.cl-add:hover{color:var(--accent)}
+
+.add-ms{display:flex;align-items:center;gap:6px;margin:12px 0 0 38px;padding:8px 14px;border:1px dashed var(--border);border-radius:8px;background:transparent;color:var(--text3);cursor:pointer;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;transition:all .15s}
+.add-ms:hover{border-color:var(--accent);color:var(--accent)}
+.add-phase{display:flex;align-items:center;gap:6px;margin:20px 0;padding:10px 16px;border:1px dashed var(--border);border-radius:8px;background:transparent;color:var(--text3);cursor:pointer;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;transition:all .15s;width:100%}
+.add-phase:hover{border-color:var(--accent);color:var(--accent)}
+
+/* AUTH SCREEN */
+.auth-screen{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px)}
+.auth-box{background:var(--surface2);border:1px solid var(--border2);border-radius:16px;padding:32px;width:340px;text-align:center}
+.auth-title{font-size:16px;font-weight:800;margin-bottom:6px}
+.auth-sub{font-size:12px;color:var(--text3);margin-bottom:20px;line-height:1.5}
+.auth-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;margin-bottom:12px;text-align:center}
+.auth-input:focus{border-color:var(--accent)}
+.auth-btn{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.auth-btn:hover{background:var(--accent2)}
+.auth-err{font-size:11px;color:var(--failed);margin-top:8px;display:none}
+
+.empty{text-align:center;padding:80px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.3}
+.empty-text{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--text2)}
+
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-track{background:transparent}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@media(max-width:600px){
+  .main{padding:16px 12px 60px}
+  .topbar{padding:0 12px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M3 17l4-8 4 4 4-10 4 6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="9" r="1.5" fill="var(--accent)"/><circle cx="11" cy="13" r="1.5" fill="var(--accent)"/><circle cx="15" cy="3" r="1.5" fill="var(--accent)"/><circle cx="19" cy="9" r="1.5" fill="var(--accent)"/></svg>
+    ROADMAP
+  </div>
+  <div class="tabs-wrap" id="tabsWrap"></div>
+  <button class="add-tab" onclick="addProject()" title="New project">+</button>
+  <div class="sync-dot offline" id="syncDot" title="Sync status"></div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+const STATUSES = ['future','active','done'];
+const STATUS_LABELS = {future:'upcoming',active:'in progress',done:'done'};
+let projects = [];
+let activeTab = 0;
+let authToken = localStorage.getItem('roadmap_token') || '';
+let saveTimer = null;
+let synced = false;
+
+// ─── API ─────────────────────────────────────────────────────────────────────
+async function apiGet() {
+  const resp = await fetch('/api/data', { headers: { 'x-token': authToken } });
+  if (resp.status === 401) throw new Error('auth');
+  if (!resp.ok) throw new Error('fetch');
+  return resp.json();
+}
+
+async function apiSave(data) {
+  const resp = await fetch('/api/data', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-token': authToken },
+    body: JSON.stringify(data),
+  });
+  if (resp.status === 401) throw new Error('auth');
+  if (!resp.ok) throw new Error('save');
+}
+
+function setSyncStatus(s) {
+  const dot = document.getElementById('syncDot');
+  dot.className = 'sync-dot ' + s;
+  dot.title = { saved:'Saved', saving:'Saving...', error:'Sync error', offline:'Not connected' }[s] || '';
+}
+
+// ─── DEBOUNCED SAVE ──────────────────────────────────────────────────────────
+function save() {
+  // Always save locally as cache
+  localStorage.setItem('roadmap_cache', JSON.stringify({ projects, activeTab }));
+  // Debounce remote save (800ms after last edit)
+  setSyncStatus('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await apiSave({ projects, activeTab });
+      setSyncStatus('saved');
+    } catch (e) {
+      if (e.message === 'auth') { authToken = ''; localStorage.removeItem('roadmap_token'); showAuth(); }
+      else setSyncStatus('error');
+    }
+  }, 800);
+}
+
+// ─── LOAD ────────────────────────────────────────────────────────────────────
+async function loadRemote() {
+  try {
+    const data = await apiGet();
+    projects = data.projects || [];
+    activeTab = data.activeTab || 0;
+    if (!projects.length) seedDefault();
+    synced = true;
+    setSyncStatus('saved');
+    render();
+  } catch (e) {
+    if (e.message === 'auth') { showAuth(); return; }
+    // Fallback to local cache
+    const cached = localStorage.getItem('roadmap_cache');
+    if (cached) {
+      try { const d = JSON.parse(cached); projects = d.projects || []; activeTab = d.activeTab || 0; } catch(x) {}
+    }
+    if (!projects.length) seedDefault();
+    setSyncStatus('error');
+    render();
+  }
+}
+
+function seedDefault() {
+  projects = [{
+    title: 'Vibecoding creator business',
+    desc: 'From building tools to selling knowledge',
+    phases: [
+      { name: 'Foundation', milestones: [
+        { title: 'Build your first tools', date: 'Week 1', desc: 'Crypto Trends + X Scheduler', status: 'done',
+          checks: [{text:'Crypto Trends app',done:true},{text:'X Post Scheduler',done:true},{text:'Both running locally',done:true}]},
+        { title: 'Set up Substack + Gumroad', date: 'Week 2', desc: 'Publication live, Stripe connected', status: 'active',
+          checks: [{text:'Create Substack',done:false},{text:'Connect Stripe',done:false},{text:'Set pricing tiers',done:false},{text:'Publish origin story',done:false},{text:'Set up Gumroad',done:false}]},
+        { title: 'Go paid + first product', date: 'Week 3', desc: 'Enable paid subs, list first tool at $50', status: 'future',
+          checks: [{text:'Publish announcement post',done:false},{text:'Enable paid subscriptions',done:false},{text:'Upload first tool to Gumroad',done:false}]},
+      ]},
+      { name: 'Content engine', milestones: [
+        { title: 'Weekly build rhythm', date: 'Week 4-6', desc: '1 paid build/week + daily X content', status: 'future',
+          checks: [{text:'Wallet Tracker build',done:false},{text:'Airdrop Checklist build',done:false},{text:'Post daily on X',done:false}]},
+        { title: 'CT growth push', date: 'Month 2', desc: 'Rec swaps, reply strategy, starter kit', status: 'future',
+          checks: [{text:'10 Substack rec swaps',done:false},{text:'Release free starter kit',done:false},{text:'5-10 replies/day on CT',done:false}]},
+      ]},
+      { name: 'Scale', milestones: [
+        { title: 'Founding tier launch', date: 'Month 3', desc: 'Private group + live builds', status: 'future',
+          checks: [{text:'Open founding tier',done:false},{text:'Create private group',done:false},{text:'First live build session',done:false}]},
+      ]},
+    ]
+  }];
+}
+
+// ─── AUTH SCREEN ─────────────────────────────────────────────────────────────
+function showAuth() {
+  document.getElementById('main').innerHTML = `
+    <div class="auth-screen">
+      <div class="auth-box">
+        <div class="auth-title">Enter your token</div>
+        <div class="auth-sub">Set ROADMAP_TOKEN in your Vercel env vars.<br>Enter it here to access your roadmap.</div>
+        <input class="auth-input" id="authInput" type="password" placeholder="your-secret-token" onkeydown="if(event.key==='Enter')submitAuth()">
+        <button class="auth-btn" onclick="submitAuth()">Connect</button>
+        <div class="auth-err" id="authErr">Invalid token — try again</div>
+      </div>
+    </div>`;
+  document.getElementById('authInput').focus();
+}
+
+async function submitAuth() {
+  const input = document.getElementById('authInput');
+  authToken = input.value.trim();
+  if (!authToken) return;
+  try {
+    await apiGet();
+    localStorage.setItem('roadmap_token', authToken);
+    loadRemote();
+  } catch (e) {
+    document.getElementById('authErr').style.display = 'block';
+    authToken = '';
+  }
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderTabs();
+  renderProject();
+}
+
+function renderTabs() {
+  document.getElementById('tabsWrap').innerHTML = projects.map((p, i) =>
+    `<button class="tab${i===activeTab?' active':''}" onclick="switchTab(${i})">
+      ${esc(p.title || 'Untitled')}
+      ${projects.length > 1 ? `<span class="tab-close" onclick="event.stopPropagation();delProject(${i})">×</span>` : ''}
+    </button>`
+  ).join('');
+}
+
+function renderProject() {
+  const m = document.getElementById('main');
+  if (!projects.length) { m.innerHTML = '<div class="empty"><div class="empty-icon">+</div><div class="empty-text">No projects yet</div></div>'; return; }
+  const p = projects[activeTab];
+  if (!p) { activeTab = 0; save(); render(); return; }
+
+  let h = `<input class="proj-title" value="${escA(p.title)}" placeholder="Project title..." oninput="updProj('title',this.value)" spellcheck="false">`;
+  h += `<input class="proj-desc" value="${escA(p.desc||'')}" placeholder="Short description..." oninput="updProj('desc',this.value)" spellcheck="false">`;
+
+  (p.phases || []).forEach((ph, pi) => {
+    h += `<div class="phase-header">
+      <input class="phase-label" value="${escA(ph.name)}" placeholder="Phase name..." oninput="updPhase(${pi},'name',this.value)" spellcheck="false">
+      <button class="phase-del" onclick="delPhase(${pi})">delete</button>
+    </div><div class="road"><div class="road-line"></div>`;
+    (ph.milestones || []).forEach((ms, mi) => { h += renderMs(pi, mi, ms); });
+    h += `</div><button class="add-ms" onclick="addMs(${pi})">+ Add milestone</button>`;
+  });
+  h += `<button class="add-phase" onclick="addPhase()">+ Add phase</button>`;
+  m.innerHTML = h;
+}
+
+function renderMs(pi, mi, ms) {
+  const st = ms.status || 'future';
+  let h = `<div class="ms ${st}"><div class="ms-dot" onclick="cycleSt(${pi},${mi})"></div><div class="ms-card">`;
+  h += `<div class="ms-top"><input class="ms-date" value="${escA(ms.date||'')}" placeholder="Date..." oninput="updMs(${pi},${mi},'date',this.value)" spellcheck="false">`;
+  h += `<button class="ms-status ${st}" onclick="cycleSt(${pi},${mi})">${STATUS_LABELS[st]}</button>`;
+  h += `<div class="ms-actions"><button class="ms-act" onclick="moveMs(${pi},${mi},-1)">↑</button><button class="ms-act" onclick="moveMs(${pi},${mi},1)">↓</button><button class="ms-act del" onclick="delMs(${pi},${mi})">×</button></div></div>`;
+  h += `<input class="ms-title" value="${escA(ms.title||'')}" placeholder="Milestone title..." oninput="updMs(${pi},${mi},'title',this.value)" spellcheck="false">`;
+  h += `<input class="ms-desc" value="${escA(ms.desc||'')}" placeholder="Description..." oninput="updMs(${pi},${mi},'desc',this.value)" spellcheck="false">`;
+  h += `<div class="cl">`;
+  (ms.checks || []).forEach((c, ci) => {
+    h += `<div class="cl-item"><div class="cl-check${c.done?' checked':''}" onclick="togCk(${pi},${mi},${ci})">✓</div>`;
+    h += `<input class="cl-text" value="${escA(c.text)}" placeholder="Task..." oninput="updCk(${pi},${mi},${ci},this.value)" spellcheck="false">`;
+    h += `<button class="cl-del" onclick="delCk(${pi},${mi},${ci})">×</button></div>`;
+  });
+  h += `<button class="cl-add" onclick="addCk(${pi},${mi})">+ Add task</button></div></div></div>`;
+  return h;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function switchTab(i) { activeTab = i; save(); render(); }
+function addProject() {
+  projects.push({ title: 'New project', desc: '', phases: [{ name: 'Phase 1', milestones: [] }] });
+  activeTab = projects.length - 1; save(); render();
+  document.querySelector('.proj-title')?.focus();
+}
+function delProject(i) {
+  if (!confirm('Delete "' + (projects[i].title || 'Untitled') + '"?')) return;
+  projects.splice(i, 1);
+  if (activeTab >= projects.length) activeTab = Math.max(0, projects.length - 1);
+  save(); render();
+}
+function updProj(k, v) { projects[activeTab][k] = v; save(); renderTabs(); }
+function addPhase() { projects[activeTab].phases.push({ name: 'New phase', milestones: [] }); save(); render(); }
+function delPhase(pi) {
+  if (!confirm('Delete this phase?')) return;
+  projects[activeTab].phases.splice(pi, 1); save(); render();
+}
+function updPhase(pi, k, v) { projects[activeTab].phases[pi][k] = v; save(); }
+function addMs(pi) {
+  projects[activeTab].phases[pi].milestones.push({ title: '', date: '', desc: '', status: 'future', checks: [] });
+  save(); render();
+  const inp = document.querySelectorAll('.ms-title'); inp[inp.length-1]?.focus();
+}
+function delMs(pi, mi) { projects[activeTab].phases[pi].milestones.splice(mi, 1); save(); render(); }
+function updMs(pi, mi, k, v) { projects[activeTab].phases[pi].milestones[mi][k] = v; save(); }
+function moveMs(pi, mi, dir) {
+  const a = projects[activeTab].phases[pi].milestones, ni = mi + dir;
+  if (ni < 0 || ni >= a.length) return;
+  [a[mi], a[ni]] = [a[ni], a[mi]]; save(); render();
+}
+function cycleSt(pi, mi) {
+  const ms = projects[activeTab].phases[pi].milestones[mi];
+  ms.status = STATUSES[(STATUSES.indexOf(ms.status || 'future') + 1) % 3];
+  save(); render();
+}
+function addCk(pi, mi) {
+  const ms = projects[activeTab].phases[pi].milestones[mi];
+  if (!ms.checks) ms.checks = [];
+  ms.checks.push({ text: '', done: false }); save(); render();
+  const inp = document.querySelectorAll('.cl-text'); inp[inp.length-1]?.focus();
+}
+function delCk(pi, mi, ci) { projects[activeTab].phases[pi].milestones[mi].checks.splice(ci, 1); save(); render(); }
+function togCk(pi, mi, ci) { projects[activeTab].phases[pi].milestones[mi].checks[ci].done ^= true; save(); render(); }
+function updCk(pi, mi, ci, v) { projects[activeTab].phases[pi].milestones[mi].checks[ci].text = v; save(); }
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function escA(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+loadRemote();
+</script>
+</body>
+</html>
